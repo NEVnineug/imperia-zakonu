@@ -46,7 +46,10 @@ emit('team/', () => P.teamPage());
 emit('blog/', () => P.blogIndex(posts));
 posts.forEach((post) => emit(`post/${post.slug}/`, () => P.postPage(post, posts)));
 emit('kontakty/', () => P.contactsPage());
-emit('404/', () => P.notFound(), { absolute: true, file: '404.html' });
+// 404 відкривається за будь-якою адресою, тому посилання в ньому абсолютні від кореня сайту.
+// На GitHub Pages сайт лежить у підпапці (/imperia-zakonu/) — її передає змінна BASE_PATH.
+const basePath = ('/' + (process.env.BASE_PATH || '').replace(/^\/+|\/+$/g, '') + '/').replace('//', '/');
+emit('404/', () => P.notFound(), { absolute: basePath, file: '404.html' });
 
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
@@ -54,6 +57,7 @@ writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 ${pages.map((p) => `  <url><loc>${site.url}/${p}</loc><lastmod>${(posts.find((x) => `post/${x.slug}/` === p) || {}).date || today}</lastmod><priority>${p === '' ? '1.0' : p.split('/').length > 2 ? '0.6' : '0.8'}</priority></url>`).join('\n')}
 </urlset>
 `);
+writeFileSync(join(out, '.nojekyll'), '');
 writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
 
 console.log(`Built ${pages.length} pages + 404 → dist/ (assets v${version})`);

@@ -14,7 +14,7 @@ export function setContext(path, version, absolute = false) {
   currentPath = path;
   assetVersion = version || assetVersion;
   const depth = path.split('/').filter(Boolean).length;
-  prefix = absolute ? '/' : (depth ? '../'.repeat(depth) : './');
+  prefix = absolute ? (typeof absolute === 'string' ? absolute : '/') : (depth ? '../'.repeat(depth) : './');
 }
 export const u = (p = '') => (p ? prefix + p : prefix);
 export const asset = (p) => `${prefix}assets/${p}`;
