@@ -525,21 +525,103 @@ ${consult({ title: 'Залиште заявку', text: 'Опишіть коро
 }
 
 /* ================= 404 ================= */
+// Терези Феміди: у шальках — дві «4», опора коромисла — кільце «0». Усе зважено, а сторінки немає.
 export function notFound() {
+  const links = [
+    [legal.path, 'Юридичні послуги'],
+    [accounting.path, 'Бухгалтерські послуги'],
+    ['praktyky/', 'Практики'],
+    ['sud/', 'Судові спори'],
+    ['podatky/', 'Податки'],
+    ['team/', 'Команда'],
+    ['blog/', 'Блог'],
+    ['kontakty/', 'Контакти'],
+  ];
+  const digit = (x) => `<text x="${x}" y="248" text-anchor="middle" font-family="Cormorant, Georgia, serif" font-size="112" font-weight="500" fill="#16323A" style="font-variant-numeric:lining-nums">4</text>`;
+  const pan = (x) => `<path d="M${x} 150L${x - 52} 252M${x} 150L${x + 52} 252" stroke="#96723F" stroke-width="1.4"/>
+      <circle cx="${x}" cy="150" r="4" fill="#B08A57"/>
+      ${digit(x)}
+      <path d="M${x - 62} 252H${x + 62}Q${x + 52} 282 ${x} 284Q${x - 52} 282 ${x - 62} 252Z" fill="#B08A57"/>
+      <path d="M${x - 62} 252H${x + 62}" stroke="#7A5B30" stroke-width="1.5"/>`;
   const body = `
-<section class="section notfound">
-  <div class="container">
-    <p class="notfound__code">404</p>
-    <h1 class="h2 mt-s">Сторінку не знайдено</h1>
-    <p class="lead mt-s">Можливо, її було переміщено. Перейдіть на головну або оберіть потрібний розділ.</p>
-    <div class="chips mt-m">
-      <a class="chip" href="${u('')}">Головна</a>
-      <a class="chip" href="${u(legal.path)}">Юридичні послуги</a>
-      <a class="chip" href="${u(accounting.path)}">Бухгалтерські послуги</a>
-      <a class="chip" href="${u('praktyky/')}">Практики</a>
-      <a class="chip" href="${u('team/')}">Команда</a>
-      <a class="chip" href="${u('kontakty/')}">Контакти</a>
+<style>
+.iz404{position:relative;overflow:hidden;padding-block:clamp(48px,7vw,112px)}
+.iz404__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,88px);align-items:center}
+.iz404__title{font-family:var(--serif);font-size:clamp(2.6rem,1.7rem + 3.4vw,4.6rem);line-height:1.02;font-weight:500}
+.iz404__title em{color:var(--gold-700)}
+.iz404 .lead{max-width:50ch}
+.iz404__actions{display:flex;flex-wrap:wrap;gap:12px}
+.iz404__label{margin:40px 0 14px;font-size:var(--fs-xs);font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-700)}
+.iz404__phones{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:28px;color:var(--muted);font-size:var(--fs-small)}
+.iz404__phones .i{width:18px;height:18px;color:var(--gold-600)}
+.iz404__phones a{color:var(--ink-900);font-weight:600;white-space:nowrap;text-decoration:none}
+.iz404__phones a:hover{color:var(--gold-700)}
+.iz404__art{position:relative;margin:0;width:100%;max-width:540px;justify-self:center}
+.iz404__art svg{display:block;width:100%;height:auto;overflow:visible}
+.iz404__beam{transform-box:view-box;transform-origin:260px 150px;animation:iz404Beam 6s ease-in-out infinite}
+.iz404__panL{animation:iz404PanL 6s ease-in-out infinite}
+.iz404__panR{animation:iz404PanR 6s ease-in-out infinite}
+.iz404__shine{animation:iz404Shine 6s ease-in-out infinite}
+@keyframes iz404Beam{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes iz404PanL{0%,100%{transform:translateY(9.4px)}50%{transform:translateY(-9.4px)}}
+@keyframes iz404PanR{0%,100%{transform:translateY(-9.4px)}50%{transform:translateY(9.4px)}}
+@keyframes iz404Shine{0%,100%{opacity:.25}50%{opacity:.8}}
+@media (max-width:960px){
+  .iz404__grid{grid-template-columns:1fr}
+  .iz404__art{order:-1;max-width:460px}
+}
+@media (max-width:520px){
+  .iz404__actions .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .iz404 *{animation:none!important}
+}
+</style>
+<section class="section iz404" aria-labelledby="iz404-title">
+  <div class="container iz404__grid">
+    <div>
+      <p class="eyebrow">Помилка 404</p>
+      <h1 class="iz404__title" id="iz404-title">Ми все зважили: <em>такої сторінки немає</em></h1>
+      <p class="lead mt-s">Аргументи на обох шальках рівні — за цією адресою нічого не знайдено. Можливо, сторінку перенесли або в посиланні помилка. Оберіть потрібний розділ або зверніться до нас напряму.</p>
+      <div class="iz404__actions mt-m">
+        <a class="btn" href="${u('')}">На головну ${icon('arrow', 'i--arrow')}</a>
+        <a class="btn btn--ghost" href="#consultation">Отримати консультацію</a>
+      </div>
+      <p class="iz404__label">Основні розділи</p>
+      <nav class="chips" aria-label="Основні розділи сайту">
+        ${links.map(([p, label]) => `<a class="chip" href="${u(p)}">${label}</a>`).join('\n        ')}
+      </nav>
+      <p class="iz404__phones">${icon('phone')}${site.phones.map((p) => `<a href="${p.href}">${p.label}</a>`).join('')}</p>
     </div>
+    <figure class="iz404__art" aria-hidden="true">
+      <svg viewBox="0 0 520 440" focusable="false">
+        <circle cx="260" cy="214" r="196" fill="#EFE9DF"/>
+        <circle cx="260" cy="214" r="196" fill="none" stroke="#D4BC93" stroke-width="1"/>
+        <circle cx="260" cy="214" r="178" fill="none" stroke="#E3DBCD" stroke-width="1" stroke-dasharray="2 6"/>
+        <!-- pedestal and column -->
+        <path d="M170 404H350V420H170Z" fill="#16323A"/>
+        <path d="M190 390H330V404H190Z" fill="#224D56"/>
+        <path d="M212 378H308V390H212Z" fill="#16323A"/>
+        <path d="M246 196H274V378H246Z" fill="#224D56"/>
+        <path d="M253 202V372M260 202V372M267 202V372" stroke="#16323A" stroke-width="1.2"/>
+        <path d="M238 188H282V198H238Z" fill="#B08A57"/>
+        <!-- beam with the pans -->
+        <g class="iz404__beam">
+          <path d="M84 146Q260 136 436 146L436 154Q260 144 84 154Z" fill="#B08A57"/>
+          <circle cx="84" cy="150" r="7" fill="#96723F"/>
+          <circle cx="436" cy="150" r="7" fill="#96723F"/>
+        </g>
+        <g class="iz404__panL">${pan(84)}</g>
+        <g class="iz404__panR">${pan(436)}</g>
+        <!-- the "0": fulcrum ring -->
+        <ellipse cx="260" cy="148" rx="34" ry="46" fill="#F7F4EF" stroke="#B08A57" stroke-width="13"/>
+        <ellipse cx="260" cy="148" rx="34" ry="46" fill="none" stroke="#7A5B30" stroke-width="1.2"/>
+        <path class="iz404__shine" d="M240 120Q246 106 258 104" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path d="M260 84V74" stroke="#B08A57" stroke-width="3"/>
+        <circle cx="260" cy="66" r="8" fill="#B08A57"/>
+        <circle cx="257" cy="63" r="2.5" fill="#EFE5D3"/>
+      </svg>
+    </figure>
   </div>
 </section>
 ${consult()}`;
