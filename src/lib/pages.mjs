@@ -3,8 +3,8 @@ import { site, about, whyHome, practicesIntro, teamIntro, team, clients } from '
 import { legal, accounting } from '../content/services.mjs';
 import { practices } from '../content/practices.mjs';
 import {
-  esc, u, asset, fill, icon, mark, img, teamImg, crumbs, crumbsSchema, consult, ctaBand, romanList,
-  practiceRows, postCard, fmtDate, socials, layout, stripTags,
+  esc, u, asset, fill, icon, mark, img, teamImg, crumbs, crumbsSchema, consult, ctaBand, whyTiles,
+  practiceCards, postCard, fmtDate, socials, layout, stripTags, btnIco, pageHero, consultCtas,
 } from './ui.mjs';
 
 const byId = Object.fromEntries(team.map((m) => [m.id, m]));
@@ -18,127 +18,150 @@ const orgSchema = {
 };
 
 /* ================= HOME ================= */
+const ucfirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const avatars = (list) => `<span class="avatars" aria-hidden="true">${list.map((m) => `<span>${img({ src: `team/${m.id}-s.webp`, alt: '', w: 360, h: 450 })}</span>`).join('')}</span>`;
+// Розбиває текст на слова для анімації появи під час прокручування
+const words = (html) => html.split(/(<em>.*?<\/em>)/).map((part) => {
+  if (part.startsWith('<em>')) return `<em>${part.slice(4, -5).split(' ').map((w) => `<span class="w">${w}</span>`).join(' ')}</em>`;
+  return part.split(' ').map((w) => (w ? `<span class="w">${w}</span>` : '')).join(' ');
+}).join('');
+
 export function home(posts) {
   const latest = posts.slice(0, 3);
   const partners = team.filter((m) => m.partner);
+  const statCls = ['hstat--ink', '', '', 'hstat--gold'];
+  const logos = clients.map((c) => `<li><a class="logo-tile" href="${c.href}" target="_blank" rel="noopener" title="${esc(c.name)}">${img({ src: `clients/${c.img}.webp`, alt: c.name, w: 280, h: 280 })}</a></li>`).join('');
   const body = `
 <section class="hero" aria-labelledby="hero-title">
   <div class="container">
-    <div class="hero__grid">
-      <div>
-        <p class="eyebrow">Юридична компанія · Львів · з ${site.founded} року</p>
-        <h1 class="display hero__title" id="hero-title">Юридичні та бухгалтерські послуги <em>для бізнесу</em> у Львові</h1>
-      </div>
-      <div class="hero__side">
-        <p class="lead">Комплексний підхід. Досвідчені фахівці. Практичні рішення для результату.</p>
-        <div class="hero__ctas">
-          <a class="btn" href="#consultation">Отримати консультацію ${icon('arrow', 'i--arrow')}</a>
-          <a class="btn btn--ghost" href="#services">Наші послуги</a>
+    <div class="bento-hero">
+      <div class="hcard hcard--main dark">
+        <span class="hcard__glow" aria-hidden="true"></span>
+        ${mark('hcard__mark')}
+        <div class="hcard__head">
+          <p class="chip">Юридична компанія · з ${site.founded} року</p>
+          <p class="hcard__loc">${icon('pin')} ${site.address.city}, ${site.address.street}</p>
         </div>
-        <p class="hero__contact"><span class="hero__contact-label">Телефонуйте</span>${site.phones.map((p) => `<a href="${p.href}">${p.label}</a>`).join('')}</p>
+        <div class="hcard__body">
+          <h1 class="display hero__title" id="hero-title">Юридичні та бухгалтерські послуги <em>для бізнесу</em> у Львові</h1>
+          <div>
+            <p class="hero__lead">Комплексний підхід. Досвідчені фахівці. Практичні рішення для результату.</p>
+            <div class="hero__ctas">
+              <a class="btn" href="#consultation" data-magnetic>Отримати консультацію ${btnIco()}</a>
+              <a class="btn btn--ghost btn--plain" href="#services">Наші послуги</a>
+            </div>
+            <div class="hero__trust">
+              ${avatars(partners)}
+              <p><strong>${team.length} фахівців в одній команді</strong>адвокати, юристи та бухгалтери</p>
+            </div>
+          </div>
+        </div>
       </div>
+      <figure class="hcard hcard--photo" style="margin:0">
+        <span class="hcard__arch" aria-hidden="true"></span>
+        <figcaption class="chip hcard__tag">Команда «Імперії Закону»</figcaption>
+        ${img({ src: 'hero-team.webp', srcset: `${asset('img/hero-team-m.webp')} 1000w, ${asset('img/hero-team.webp')} 1800w`, sizes: '(min-width: 1000px) 66vw, 150vw', alt: 'Команда юридичної компанії «Імперія Закону»', w: 1800, h: 889, lazy: false, priority: true })}
+      </figure>
+      <dl class="hstats">
+        ${site.stats.map((s, i) => `<div class="hstat ${statCls[i]}"><dt class="hstat__label">${s.label}</dt><dd class="hstat__num"><span data-count="${s.value}">${s.value}</span>${s.suffix}</dd></div>`).join('')}
+      </dl>
     </div>
-    <div class="hero__visual">
-      <span class="hero__caption">Команда «Імперії Закону»</span>
-      ${img({ src: 'hero-team.webp', srcset: `${asset('img/hero-team-m.webp')} 1000w, ${asset('img/hero-team.webp')} 1800w`, sizes: '(min-width: 1240px) 1180px, 100vw', alt: 'Команда юридичної компанії «Імперія Закону»', w: 1800, h: 889, cls: 'hero__img', lazy: false, priority: true })}
-    </div>
-    <dl class="stats">
-      ${site.stats.map((s) => `<div class="stat"><dt class="stat__label">${s.label}</dt><dd class="stat__num"><span data-count="${s.value}">${s.value}</span>${s.suffix}</dd></div>`).join('')}
-    </dl>
   </div>
 </section>
 
-<section class="section" id="services" aria-labelledby="services-title">
+<section aria-labelledby="clients-title">
+  <div class="container marquee-wrap">
+    <p class="marquee-wrap__label" id="clients-title"><strong>Нам довіряють</strong>компанії з різних сфер бізнесу</p>
+    <div class="marquee" data-marquee>
+      <ul class="marquee__track">${logos}</ul>
+    </div>
+  </div>
+</section>
+
+<section class="section section--flush-top" id="services" aria-labelledby="services-title">
   <div class="container">
     <div class="sec-head sec-head--split" data-reveal>
-      <div><p class="eyebrow">Наші послуги</p><h2 class="h2" id="services-title">Два напрями — <em>одна команда</em></h2></div>
+      <div><p class="chip">Наші послуги</p><h2 class="h2" id="services-title">Два напрями — <em>одна команда</em></h2></div>
       <p class="sec-head__aside">Юристи та бухгалтери в одній команді — комплексний супровід бізнесу: від договорів і судових спорів до обліку та звітності.</p>
     </div>
-    <div class="directions" data-reveal>
-      ${[legal, accounting].map((d, i) => `<article class="direction${i === 0 ? ' direction--dark on-dark' : ''}">
-        <p class="direction__num">0${i + 1}</p>
-        <h3 class="direction__title">${d.nav}</h3>
-        <p class="direction__text">${d.homeSummary}</p>
-        <ul class="direction__list">${d.services.slice(0, 5).map((s) => `<li>${esc(s.title)}</li>`).join('')}</ul>
-        <a class="arrow-link" href="${u(d.path)}"><span>Детальніше</span>${icon('arrow')}</a>
+    <div class="directions">
+      ${[legal, accounting].map((d, i) => `<article class="dcard ${i === 0 ? 'dcard--dark dark' : 'dcard--light'}" data-reveal style="--d:${i * 0.1}s">
+        <div class="dcard__top"><span class="ico${i === 0 ? '' : ''}">${icon(i === 0 ? 'scale' : 'ledger')}</span><span class="round-arrow">${icon('arrow')}</span></div>
+        <h3 class="dcard__title"><a class="stretched" href="${u(d.path)}">${d.nav}</a></h3>
+        <p class="dcard__text">${d.homeSummary}</p>
+        <ul class="tags">${d.services.slice(0, 5).map((s) => `<li class="tag">${esc(s.title)}</li>`).join('')}</ul>
       </article>`).join('')}
     </div>
   </div>
 </section>
 
-<section class="section section--paper2" aria-labelledby="why-title">
-  <div class="container why">
-    <div class="why__head" data-reveal>
-      <p class="eyebrow">Чому ми</p>
+<section class="section section--flush-top" aria-labelledby="why-title">
+  <div class="container why-grid">
+    <div class="why-lead dark grain" data-reveal style="background:var(--ink-950)">
+      <p class="chip">Чому ми</p>
       <h2 class="h2" id="why-title">Чому обирають <em>«Імперію Закону»</em></h2>
-      <a class="btn btn--dark mt-m" href="#consultation">Обговорити задачу ${icon('arrow', 'i--arrow')}</a>
+      <p class="muted">${esc(about.paragraphs[1])}</p>
+      <a class="btn" href="#consultation" data-magnetic>Обговорити задачу ${btnIco()}</a>
     </div>
-    ${romanList(whyHome)}
+    ${whyTiles(whyHome)}
   </div>
 </section>
 
-<section class="section" aria-labelledby="about-title">
-  <div class="container about">
-    <div data-reveal>
-      <p class="eyebrow">Про компанію</p>
-      <h2 class="sr-only" id="about-title">Про компанію</h2>
-      <p class="about__quote">Запорука Вашого успіху <span>вже сьогодні</span></p>
-      <p class="about__sign">${mark()} <span>Девіз юридичної компанії «Імперія Закону»</span></p>
+<section class="section section--white" aria-labelledby="about-title">
+  <div class="container">
+    <p class="chip">Про компанію</p>
+    <h2 class="sr-only" id="about-title">Про компанію</h2>
+    <p class="statement" data-words>${words(esc(about.paragraphs[0]).replace('висококваліфікованих професіоналів', '<em>висококваліфікованих професіоналів</em>'))}</p>
+    <div class="about-cards">
+      <div class="acard acard--slogan" data-reveal>${mark()}<p class="q">«${site.slogan}»</p></div>
+      ${about.facts.map((f, i) => `<div class="acard" data-reveal style="--d:${(i + 1) * 0.06}s"><p class="acard__k">${f.k}</p><p>${ucfirst(f.v)}</p></div>`).join('')}
     </div>
-    <div data-reveal style="--d:.1s">
-      <div class="prose flow">${about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
-      <dl class="facts">${about.facts.map((f) => `<div class="fact"><dt class="fact__k">${f.k}</dt><dd class="fact__v" style="margin:0">${f.v}</dd></div>`).join('')}</dl>
-    </div>
+    <p class="muted mt-l max-60" data-reveal>${esc(about.paragraphs[2])}</p>
   </div>
 </section>
 
-<section class="section on-dark" aria-labelledby="practices-title">
+<section class="section dark practices-sec grain" aria-labelledby="practices-title">
   <div class="container">
     <div class="sec-head sec-head--split" data-reveal>
-      <div><p class="eyebrow">Практики</p><h2 class="h2" id="practices-title">Десять практик для <em>захисту бізнесу</em></h2></div>
+      <div><p class="chip">Практики</p><h2 class="h2" id="practices-title">Десять практик для <em>захисту бізнесу</em></h2></div>
       <div class="sec-head__aside">${practicesIntro.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
     </div>
-    ${practiceRows(practices)}
+    ${practiceCards(practices)}
   </div>
 </section>
 
 <section class="section" aria-labelledby="team-title">
   <div class="container">
     <div class="sec-head sec-head--split" data-reveal>
-      <div><p class="eyebrow">Команда</p><h2 class="h2" id="team-title">Партнери, які <em>ведуть ваші справи</em></h2></div>
+      <div><p class="chip">Команда</p><h2 class="h2" id="team-title">Партнери, які <em>ведуть ваші справи</em></h2></div>
       <p class="sec-head__aside">${esc(teamIntro.home)}</p>
     </div>
-    <div class="people people--3">
-      ${partners.map((m, i) => `<article class="person" data-reveal style="--d:${i * 0.08}s">
-        <div class="person__photo">${teamImg(m, true)}<span class="person__role-tag">${m.short}</span></div>
-        <h3 class="person__name">${m.first} <b>${m.last}</b></h3>
-        <p class="person__role">${esc(m.role)}</p>
-        <p class="person__motto">«${esc(m.motto)}»</p>
+    <div class="tgrid">
+      ${partners.map((m, i) => `<article class="tcard" data-reveal style="--d:${i * 0.08}s">
+        ${teamImg(m, true)}
+        <div class="tcard__info">
+          <h3 class="tcard__name"><a class="stretched" href="${u('team/')}#${m.id}">${m.first} ${m.last}</a></h3>
+          <p class="tcard__role">${m.short}</p>
+          <div class="tcard__motto"><p>«${esc(m.motto)}»</p></div>
+        </div>
       </article>`).join('')}
+      <a class="tcard tcard--cta dark" href="${u('team/')}" data-reveal style="--d:.24s">
+        <span class="big">${team.length}</span>
+        <span><span class="h3" style="display:block">Уся команда</span><span class="muted small" style="display:block;margin-top:8px">Адвокати, юристи та бухгалтери — познайомтеся з кожним.</span></span>
+        <span class="round-arrow">${icon('arrow')}</span>
+      </a>
     </div>
-    <div class="split mt-l" data-reveal>
-      <div><h3 class="h3">У наших адвокатів ви отримаєте</h3><p class="muted mt-s max-60">${esc(teamIntro.lawyersNote)}</p><a class="arrow-link mt-m" href="${u('team/')}"><span>Уся команда</span>${icon('arrow')}</a></div>
-      <ul class="checklist checklist--2">${teamIntro.lawyersDo.map((t) => `<li>${icon('check')}<span>${esc(t.charAt(0).toUpperCase() + t.slice(1))}</span></li>`).join('')}</ul>
+    <div class="lawyers" data-reveal>
+      <div><h3 class="h3">У наших адвокатів ви отримаєте</h3><p class="muted mt-s">${esc(teamIntro.lawyersNote)}</p></div>
+      <ul class="checks checks--2">${teamIntro.lawyersDo.map((t) => `<li>${icon('check')}<span>${esc(ucfirst(t))}</span></li>`).join('')}</ul>
     </div>
   </div>
 </section>
 
-<section class="section section--paper2" aria-labelledby="clients-title">
+<section class="section section--flush-top" aria-labelledby="blog-title">
   <div class="container">
     <div class="sec-head sec-head--split" data-reveal>
-      <div><p class="eyebrow">Клієнти</p><h2 class="h2" id="clients-title">Нам <em>довіряють</em></h2></div>
-      <p class="sec-head__aside">Компанії з різних сфер бізнесу, які обрали «Імперію Закону» своїм юридичним та бухгалтерським партнером.</p>
-    </div>
-    <ul class="clients" data-reveal>
-      ${clients.map((c) => `<li><a class="client" href="${c.href}" target="_blank" rel="noopener" title="${esc(c.name)}">${img({ src: `clients/${c.img}.webp`, alt: c.name, w: 280, h: 280 })}</a></li>`).join('')}
-    </ul>
-  </div>
-</section>
-
-<section class="section" aria-labelledby="blog-title">
-  <div class="container">
-    <div class="sec-head sec-head--split" data-reveal>
-      <div><p class="eyebrow">Блог</p><h2 class="h2" id="blog-title">Корисне для <em>бізнесу</em></h2></div>
+      <div><p class="chip">Блог</p><h2 class="h2" id="blog-title">Корисне для <em>бізнесу</em></h2></div>
       <div class="sec-head__aside"><p>Новини у сфері податкового обліку та законодавства — простою мовою, з практичними порадами.</p><a class="arrow-link mt-s" href="${u('blog/')}"><span>Усі статті</span>${icon('arrow')}</a></div>
     </div>
     <div class="posts">${latest.map((p) => postCard(p)).join('')}</div>
@@ -156,6 +179,9 @@ ${consult()}`;
 }
 
 /* ================= DIRECTION (legal / accounting) ================= */
+const glassList = (title, items) => `<div class="glass" data-reveal><p class="glass__title">${title}</p><ul>${items.map((h) => `<li>${icon('check')}<span>${h}</span></li>`).join('')}</ul></div>`;
+const linkChips = (list) => `<div class="links">${list.map((x) => `<a href="${u(x.path)}">${esc(x.name)} ${icon('arrow')}</a>`).join('')}</div>`;
+
 export function direction(d) {
   const trail = [{ name: 'Головна', path: '' }, { name: d.nav, path: d.path }];
   const isLegal = d === legal;
@@ -163,108 +189,100 @@ export function direction(d) {
     ? practices
     : practices.filter((p) => ['podatky/', 'abonent/', 'it-pravo/', 'korporatyvne-pravo/'].includes(p.path));
 
-  const services = `<section class="section section--white" aria-labelledby="svc-title">
+  const services = `<section class="section" aria-labelledby="svc-title">
   <div class="container">
     <div class="sec-head sec-head--split" data-reveal>
-      <div><p class="eyebrow">Що ми робимо</p><h2 class="h2" id="svc-title">${d.servicesTitle}</h2></div>
+      <div><p class="chip">Що ми робимо</p><h2 class="h2" id="svc-title">${d.servicesTitle}</h2></div>
       <p class="sec-head__aside">Оберіть окрему послугу або комплексний супровід — формат співпраці підбираємо під задачу.</p>
     </div>
-    <ol class="svc">${d.services.map((s, i) => `<li class="svc__item" data-reveal style="--d:${(i % 2) * 0.06}s"><span class="svc__num">${String(i + 1).padStart(2, '0')}</span><div><h3 class="svc__title">${esc(s.title)}</h3><p class="svc__text">${esc(s.text)}</p>${s.link ? `<a class="arrow-link svc__link" href="${u(s.link)}"><span>Детальніше</span>${icon('arrow')}</a>` : ''}</div></li>`).join('')}</ol>
+    <ol class="svc-grid">${d.services.map((s, i) => `<li class="svc-card" data-reveal style="--d:${(i % 2) * 0.06}s">
+      <div class="svc-card__top"><span class="svc-card__num">${String(i + 1).padStart(2, '0')}</span>${s.link ? `<span class="round-arrow">${icon('arrow')}</span>` : ''}</div>
+      <h3 class="svc-card__title">${s.link ? `<a class="stretched" href="${u(s.link)}">${esc(s.title)}</a>` : esc(s.title)}</h3>
+      <p class="svc-card__text">${esc(s.text)}</p>
+    </li>`).join('')}</ol>
     <div class="mt-l">${ctaBand(d.cta)}</div>
   </div>
 </section>`;
 
   let article;
   if (isLegal) {
-    article = `<section class="section" aria-labelledby="art-title">
+    article = `<section class="section section--white" aria-labelledby="art-title">
   <div class="container">
     <div class="split" data-reveal>
-      <div><p class="eyebrow">Для ФОП та ТОВ</p><h2 class="h2" id="art-title">${d.article.title}</h2></div>
-      <div class="prose flow">${d.article.intro.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+      <div><p class="chip">Для ФОП та ТОВ</p><h2 class="h2" id="art-title">${d.article.title}</h2></div>
+      <div class="prose flow muted">${d.article.intro.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
     </div>
-    <div class="cols cols--2 mt-l" data-reveal>
-      ${d.article.blocks.map((b, i) => `<div class="col"><p class="col__k">0${i + 1}</p><h3 class="col__title">${b.title}</h3><p>${fill(b.text)}</p></div>`).join('')}
+    <div class="cards-2 mt-l">
+      ${d.article.blocks.map((b, i) => `<div class="icard" data-reveal style="background:var(--paper);--d:${i * 0.08}s"><span class="svc-card__num" style="align-self:flex-start">0${i + 1}</span><h3 class="icard__title">${b.title}</h3><p>${fill(b.text)}</p></div>`).join('')}
     </div>
   </div>
 </section>`;
   } else {
-    article = `<section class="section" aria-labelledby="art-title">
+    article = `<section class="section section--white" aria-labelledby="art-title">
   <div class="container">
     <div class="split" data-reveal>
-      <div><p class="eyebrow">Про напрям</p><h2 class="h2" id="art-title">${d.article.title}</h2></div>
-      <div class="prose flow">${d.article.intro.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+      <div><p class="chip">Про напрям</p><h2 class="h2" id="art-title">${d.article.title}</h2></div>
+      <div class="prose flow muted">${d.article.intro.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
     </div>
   </div>
 </section>
-<section class="section section--paper2" aria-labelledby="out-title">
+<section class="section" aria-labelledby="out-title">
   <div class="container">
     <div class="sec-head sec-head--split" data-reveal>
-      <div><p class="eyebrow">Аутсорсинг</p><h2 class="h2" id="out-title">${d.outsourcing.title}</h2></div>
+      <div><p class="chip">Аутсорсинг</p><h2 class="h2" id="out-title">${d.outsourcing.title}</h2></div>
       <p class="sec-head__aside">${esc(d.outsourcing.intro)}</p>
     </div>
-    <div class="cols cols--4" data-reveal>
-      ${d.outsourcing.points.map((p, i) => `<div class="col"><p class="col__k">0${i + 1}</p><h3 class="col__title">${p.title}</h3><p>${esc(p.text)}</p></div>`).join('')}
+    <div class="cards-4">
+      ${d.outsourcing.points.map((p, i) => `<div class="icard" data-reveal style="--d:${i * 0.06}s"><span class="ico">${icon(['clock', 'shield', 'target', 'ledger'][i % 4])}</span><h3 class="icard__title">${p.title}</h3><p>${esc(p.text)}</p></div>`).join('')}
     </div>
   </div>
 </section>
-<section class="section" aria-labelledby="inc-title">
-  <div class="container split">
-    <div data-reveal><p class="eyebrow">Склад супроводу</p><h2 class="h2" id="inc-title">${d.includes.title}</h2><p class="muted mt-m max-60">${esc(d.includes.intro)}</p></div>
-    <div data-reveal style="--d:.1s">
-      <ul class="checklist checklist--2">${d.includes.list.map((t) => `<li>${icon('check')}<span>${esc(t.charAt(0).toUpperCase() + t.slice(1))}</span></li>`).join('')}</ul>
-      <div class="prose flow mt-m muted"><p>${esc(d.includes.complex)}</p><p>${esc(d.includes.outro)}</p></div>
+<section class="section section--flush-top" aria-labelledby="inc-title">
+  <div class="container">
+    <div class="panel-card split">
+      <div data-reveal><p class="chip">Склад супроводу</p><h2 class="h2" id="inc-title">${d.includes.title}</h2><p class="muted mt-m">${esc(d.includes.intro)}</p></div>
+      <div data-reveal style="--d:.1s">
+        <ul class="checks checks--2">${d.includes.list.map((t) => `<li>${icon('check')}<span>${esc(t.charAt(0).toUpperCase() + t.slice(1))}</span></li>`).join('')}</ul>
+        <div class="prose flow mt-m muted"><p>${esc(d.includes.complex)}</p><p>${esc(d.includes.outro)}</p></div>
+      </div>
     </div>
   </div>
 </section>`;
   }
 
-  const why = `<section class="section ${isLegal ? 'section--paper2' : 'section--white'}" aria-labelledby="why-title">
-  <div class="container why">
-    <div class="why__head" data-reveal><p class="eyebrow">Переваги</p><h2 class="h2" id="why-title">${isLegal ? 'Чому обирають <em>«Імперію Закону»</em>' : 'Переваги бухгалтерського супроводу <em>від «Імперії Закону»</em>'}</h2></div>
-    ${romanList(d.why)}
+  const why = `<section class="section${isLegal ? '' : ' section--flush-top'}" aria-labelledby="why-title">
+  <div class="container why-grid">
+    <div class="why-lead dark grain" data-reveal style="background:var(--ink-950)">
+      <p class="chip">Переваги</p>
+      <h2 class="h2" id="why-title">${isLegal ? 'Чому обирають <em>«Імперію Закону»</em>' : 'Переваги супроводу <em>від «Імперії Закону»</em>'}</h2>
+      <p class="muted">${esc(d.cta.text)}</p>
+      <a class="btn" href="#consultation" data-magnetic>Обговорити задачу ${btnIco()}</a>
+    </div>
+    ${whyTiles(d.why)}
   </div>
 </section>`;
 
-  const audience = isLegal ? `<section class="section on-dark" aria-labelledby="aud-title">
+  const audience = isLegal ? `<section class="section dark aud-sec grain" aria-labelledby="aud-title">
   <div class="container">
     <div class="sec-head sec-head--split" data-reveal>
-      <div><p class="eyebrow">Клієнти</p><h2 class="h2" id="aud-title">Для кого <em>ми працюємо</em></h2></div>
+      <div><p class="chip">Клієнти</p><h2 class="h2" id="aud-title">Для кого <em>ми працюємо</em></h2></div>
       <p class="sec-head__aside">Від підприємця-одинака до компанії, що виходить на новий масштаб, — супровід під ваш етап розвитку.</p>
     </div>
-    <ul class="aud">${d.audience.map((a) => `<li class="aud__item" data-reveal><h3 class="aud__title">${a.title}</h3><p class="aud__text">${esc(a.text)}</p></li>`).join('')}</ul>
+    <ul class="aud-grid">${d.audience.map((a, i) => `<li class="aud" data-reveal style="--d:${i * 0.06}s"><span class="pcard__num">${String(i + 1).padStart(2, '0')}</span><h3 class="aud__title">${a.title}</h3><p class="aud__text">${esc(a.text)}</p></li>`).join('')}</ul>
   </div>
 </section>` : '';
 
   const relatedBlock = `<section class="section section--tight" aria-labelledby="rel-title">
   <div class="container">
     <div class="split" data-reveal>
-      <div><p class="eyebrow">Практики</p><h2 class="h3" id="rel-title">${isLegal ? 'Детально про кожну практику' : 'Пов’язані практики'}</h2></div>
-      <div class="chips">${related.map((p) => `<a class="chip" href="${u(p.path)}">${esc(p.name)}</a>`).join('')}${isLegal ? '' : `<a class="chip" href="${u(legal.path)}">Юридичні послуги</a>`}</div>
+      <div><p class="chip">Практики</p><h2 class="h3" id="rel-title">${isLegal ? 'Детально про кожну практику' : 'Пов’язані практики'}</h2></div>
+      ${linkChips(isLegal ? related : related.concat([{ name: 'Юридичні послуги', path: legal.path }]))}
     </div>
   </div>
 </section>`;
 
   const body = `
-<section class="page-hero" aria-labelledby="ph-title">
-  <div class="container">
-    ${crumbs(trail)}
-    <div class="page-hero__grid">
-      <div>
-        <p class="eyebrow">${d.eyebrow}</p>
-        <h1 class="h1" id="ph-title">${d.h1}</h1>
-        <p class="lead">${esc(d.lead)}</p>
-        <div class="page-hero__ctas">
-          <a class="btn" href="#consultation">Отримати консультацію ${icon('arrow', 'i--arrow')}</a>
-          <a class="btn btn--ghost" href="${site.phones[0].href}">${icon('phone')} ${site.phones[0].label}</a>
-        </div>
-      </div>
-      <div class="panel" data-reveal>
-        <p class="panel__title">Коротко про напрям</p>
-        <ul>${d.highlights.map((h) => `<li>${icon('check')}<span>${h}</span></li>`).join('')}</ul>
-      </div>
-    </div>
-  </div>
-</section>
+${pageHero({ trail, chip: d.eyebrow, title: d.h1, lead: esc(d.lead), ctas: consultCtas(), side: glassList('Коротко про напрям', d.highlights) })}
 ${services}
 ${article}
 ${why}
@@ -281,27 +299,19 @@ ${consult({ title: d.cta.title, text: d.cta.text })}`;
 export function practicesIndex() {
   const trail = [{ name: 'Головна', path: '' }, { name: 'Практики', path: 'praktyky/' }];
   const body = `
-<section class="page-hero" aria-labelledby="ph-title">
-  <div class="container">
-    ${crumbs(trail)}
-    <div class="page-hero__grid">
-      <div>
-        <p class="eyebrow">Практики</p>
-        <h1 class="h1" id="ph-title">Правова допомога <em>в усіх сферах</em> бізнесу</h1>
-        <p class="lead">${esc(practicesIntro[0])}</p>
-      </div>
-      <p class="muted" data-reveal>${esc(practicesIntro[1])}</p>
-    </div>
-  </div>
+${pageHero({ trail, chip: 'Практики', title: 'Правова допомога <em>в усіх сферах</em> бізнесу', lead: esc(practicesIntro[0]), ctas: consultCtas(), side: `<div class="glass" data-reveal><p class="glass__title">${practices.length} практик</p><p class="small" style="color:var(--ink-200);margin-top:10px">${esc(practicesIntro[1])}</p></div>` })}
+<section class="section" aria-label="Перелік практик">
+  <div class="container">${practiceCards(practices, true)}</div>
 </section>
-<section class="section section--white" aria-label="Перелік практик">
-  <div class="container">${practiceRows(practices, true)}</div>
-</section>
-<section class="section section--tight" aria-labelledby="dir-title">
+<section class="section section--flush-top" aria-labelledby="dir-title">
   <div class="container">
     <h2 class="sr-only" id="dir-title">Основні напрями</h2>
-    <div class="cols cols--2" data-reveal>
-      ${[legal, accounting].map((d, i) => `<div class="col"><p class="col__k">0${i + 1}</p><h3 class="col__title">${d.nav}</h3><p>${d.homeSummary}</p><a class="arrow-link mt-m" href="${u(d.path)}"><span>Детальніше</span>${icon('arrow')}</a></div>`).join('')}
+    <div class="directions">
+      ${[legal, accounting].map((d, i) => `<article class="dcard ${i === 0 ? 'dcard--dark dark' : 'dcard--light'}" style="min-height:380px" data-reveal>
+        <div class="dcard__top"><span class="ico">${icon(i === 0 ? 'scale' : 'ledger')}</span><span class="round-arrow">${icon('arrow')}</span></div>
+        <h3 class="dcard__title"><a class="stretched" href="${u(d.path)}">${d.nav}</a></h3>
+        <p class="dcard__text">${d.homeSummary}</p>
+      </article>`).join('')}
     </div>
   </div>
 </section>
@@ -318,32 +328,25 @@ export function practicePage(p) {
     ? `<li><p class="plist__plain">${esc(s)}</p></li>`
     : `<li><div><p class="plist__title">${esc(s.title)}</p><ul class="plist__sub">${s.items.map((it) => `<li>${esc(it)}</li>`).join('')}</ul></div></li>`)).join('')}</ol>`;
 
+  const expertsBox = experts.length ? `<div class="glass" data-reveal><p class="glass__title">${experts.length > 1 ? 'Профільні фахівці' : 'Профільний фахівець'}</p><div class="experts mt-s">${experts.map((m) => `<a class="expert" href="${u('team/')}#${m.id}"><span class="expert__img">${teamImg(m, true)}</span><span><span class="expert__name">${m.first} ${m.last}</span><span class="expert__role">${esc(m.role.split(',').slice(0, 2).join(',').replace(/\.$/, ''))}</span></span></a>`).join('')}</div></div>` : '';
+
   const side = `<aside class="layout-aside__side" aria-label="Консультація">
-    ${experts.length ? `<div class="side-card"><p class="eyebrow eyebrow--plain">${experts.length > 1 ? 'Профільні фахівці' : 'Профільний фахівець'}</p><div class="experts">${experts.map((m) => `<a class="expert" href="${u('team/')}#${m.id}"><span class="expert__img">${teamImg(m, true)}</span><span><span class="expert__name">${m.first} ${m.last}</span><span class="expert__role" style="display:block">${esc(m.role.split(',').slice(0, 2).join(',').replace(/\.$/, ''))}</span></span></a>`).join('')}</div></div>` : ''}
-    <div class="side-card">
+    <div class="side-card side-card--dark">
       <p class="side-card__title">Потрібна консультація?</p>
       <p class="muted small">Опишіть ситуацію — підкажемо варіанти дій та наступні кроки.</p>
-      <a class="btn btn--block" href="#consultation">Залишити заявку</a>
+      <a class="btn btn--block" href="#consultation">Залишити заявку ${btnIco()}</a>
       <div class="side-card__phones">${site.phones.map((ph) => `<a href="${ph.href}">${icon('phone')}${ph.label}</a>`).join('')}</div>
     </div>
   </aside>`;
 
   const body = `
-<section class="page-hero" aria-labelledby="ph-title">
-  <div class="container">
-    ${crumbs(trail)}
-    <p class="eyebrow">Практика</p>
-    <h1 class="h1" id="ph-title">${esc(p.name)}</h1>
-    <p class="lead" style="max-width:62ch">${esc(p.intro[0])}</p>
-    <div class="page-hero__ctas"><a class="btn" href="#consultation">Отримати консультацію ${icon('arrow', 'i--arrow')}</a><a class="btn btn--ghost" href="#scope">Що входить</a></div>
-  </div>
-</section>
-<section class="section section--white" id="scope" aria-labelledby="scope-title">
+${pageHero({ trail, chip: 'Практика', title: esc(p.name), lead: esc(p.intro[0]), ctas: `<a class="btn" href="#consultation" data-magnetic>Отримати консультацію ${btnIco()}</a><a class="btn btn--ghost btn--plain" href="#scope">Що входить</a>`, side: expertsBox })}
+<section class="section" id="scope" aria-labelledby="scope-title">
   <div class="container layout-aside">
     <div>
-      ${p.intro.length > 1 ? `<div class="prose flow mb-l" data-reveal>${p.intro.slice(1).map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
-      <p class="eyebrow">Послуги практики</p>
-      <h2 class="h2 mb-m" id="scope-title">Чим ми допомагаємо</h2>
+      ${p.intro.length > 1 ? `<div class="panel-card prose flow muted mb-m" style="max-width:none" data-reveal>${p.intro.slice(1).map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
+      <p class="chip">Послуги практики</p>
+      <h2 class="h2 mb-m" id="scope-title">Чим ми <em>допомагаємо</em></h2>
       <div data-reveal>${list}</div>
       ${p.note ? `<p class="mt-m muted">${esc(p.note)}</p>` : ''}
     </div>
@@ -353,8 +356,8 @@ export function practicePage(p) {
 <section class="section section--tight" aria-labelledby="other-title">
   <div class="container">
     <div class="split" data-reveal>
-      <div><p class="eyebrow">Інші практики</p><h2 class="h3" id="other-title">Комплексний захист — в одній команді</h2></div>
-      <div class="chips">${others.map((x) => `<a class="chip" href="${u(x.path)}">${esc(x.name)}</a>`).join('')}<a class="chip" href="${u(legal.path)}">Юридичні послуги</a><a class="chip" href="${u(accounting.path)}">Бухгалтерські послуги</a></div>
+      <div><p class="chip">Інші практики</p><h2 class="h3" id="other-title">Комплексний захист — в одній команді</h2></div>
+      ${linkChips(others.concat([{ name: 'Юридичні послуги', path: legal.path }, { name: 'Бухгалтерські послуги', path: accounting.path }]))}
     </div>
   </div>
 </section>
@@ -369,38 +372,27 @@ ${consult()}`;
 export function teamPage() {
   const trail = [{ name: 'Головна', path: '' }, { name: 'Наша команда', path: 'team/' }];
   const body = `
-<section class="page-hero" aria-labelledby="ph-title">
-  <div class="container">
-    ${crumbs(trail)}
-    <div class="page-hero__grid">
-      <div>
-        <p class="eyebrow">Наша команда</p>
-        <h1 class="h1" id="ph-title">Давайте знайомитись <em>ближче</em></h1>
-        <p class="lead" style="max-width:60ch">${esc(teamIntro.page[0])}</p>
-      </div>
-      <div data-reveal><p class="muted">${esc(teamIntro.page[1])}</p><a class="btn mt-m" href="#consultation">Отримати консультацію ${icon('arrow', 'i--arrow')}</a></div>
-    </div>
-  </div>
-</section>
-<section class="section section--white" aria-label="Профілі фахівців">
-  <div class="container">
+${pageHero({ trail, chip: 'Наша команда', title: 'Давайте знайомитись <em>ближче</em>', lead: esc(teamIntro.page[0]), ctas: `<a class="btn" href="#consultation" data-magnetic>Отримати консультацію ${btnIco()}</a>`, side: `<div class="glass" data-reveal><div class="avatars" style="margin-bottom:16px">${team.map((m) => `<span>${img({ src: `team/${m.id}-s.webp`, alt: '', w: 360, h: 450 })}</span>`).join('')}</div><p class="small" style="color:var(--ink-200)">${esc(teamIntro.page[1])}</p></div>` })}
+<section class="section" aria-label="Профілі фахівців">
+  <div class="container profiles">
     ${team.map((m) => `<article class="profile" id="${m.id}" data-reveal>
-      <div class="profile__photo">${teamImg(m)}</div>
-      <div>
-        <p class="eyebrow">${m.short}</p>
-        <h2 class="profile__name">${m.first} <b>${m.last}</b></h2>
+      <div class="profile__photo">${teamImg(m)}<p class="chip profile__tag">${m.short}</p></div>
+      <div class="profile__body">
+        <h2 class="profile__name">${m.first} <br>${m.last}</h2>
         <p class="profile__role">${esc(m.role)}</p>
         <p class="profile__bio">${esc(m.bio)}</p>
         <blockquote class="profile__motto"><small>Мій девіз</small>«${esc(m.motto)}»</blockquote>
-        ${(() => { const ps = practices.filter((p) => p.experts.includes(m.id)); return ps.length ? `<div class="profile__links chips">${ps.map((p) => `<a class="chip" href="${u(p.path)}">${esc(p.name)}</a>`).join('')}</div>` : ''; })()}
+        ${(() => { const ps = practices.filter((p) => p.experts.includes(m.id)); return ps.length ? linkChips(ps) : ''; })()}
       </div>
     </article>`).join('')}
   </div>
 </section>
-<section class="section" aria-labelledby="more-title">
-  <div class="container split">
-    <div data-reveal><p class="eyebrow">Більше, ніж партнери</p><h2 class="h2" id="more-title">Команда, націлена <em>на результат</em></h2></div>
-    <div class="prose flow" data-reveal style="--d:.1s">${teamIntro.more.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+<section class="section section--flush-top" aria-labelledby="more-title">
+  <div class="container">
+    <div class="panel-card split">
+      <div data-reveal><p class="chip">Більше, ніж партнери</p><h2 class="h2" id="more-title">Команда, націлена <em>на результат</em></h2></div>
+      <div class="prose flow muted" data-reveal style="--d:.1s">${teamIntro.more.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+    </div>
   </div>
 </section>
 ${consult()}`;
@@ -412,15 +404,8 @@ export function blogIndex(posts) {
   const trail = [{ name: 'Головна', path: '' }, { name: 'Блог', path: 'blog/' }];
   const [first, ...rest] = posts;
   const body = `
-<section class="page-hero" aria-labelledby="ph-title" style="padding-bottom:clamp(40px,5vw,72px)">
-  <div class="container">
-    ${crumbs(trail)}
-    <p class="eyebrow">Блог</p>
-    <h1 class="h1" id="ph-title">Новини та <em>поради юриста</em></h1>
-    <p class="lead">Новини у сфері податкового обліку та законодавства — з практичними висновками для бізнесу.</p>
-  </div>
-</section>
-<section class="section section--white" style="padding-top:clamp(48px,5vw,80px)" aria-label="Статті">
+${pageHero({ trail, chip: 'Блог', title: 'Новини та <em>поради юриста</em>', lead: 'Новини у сфері податкового обліку та законодавства — з практичними висновками для бізнесу.' })}
+<section class="section" style="padding-top:var(--gap)" aria-label="Статті">
   <div class="container">
     ${postCard(first, true)}
     <div class="posts">${rest.map((p) => postCard(p)).join('')}</div>
@@ -443,37 +428,29 @@ export function postPage(post, posts) {
     return `<p>${b.text}</p>`;
   }).join('\n');
   const others = posts.filter((p) => p !== post).slice(0, 3);
+  const meta = `<p class="article-meta"><span>Автор: ${esc(post.author)}</span><time datetime="${post.date}">${fmtDate(post.date)}</time><span>${post.readMinutes} хв читання</span></p>`;
   const body = `
 <article>
-  <header class="page-hero" style="padding-bottom:0">
-    <div class="container">
-      ${crumbs(trail.slice(0, 2).concat([{ name: 'Стаття', path }]))}
-      <div class="article-head">
-        <p class="eyebrow">Блог</p>
-        <h1 class="h1" id="ph-title">${esc(post.title)}</h1>
-        <p class="article-meta"><span>Автор: <strong>${esc(post.author)}</strong></span><time datetime="${post.date}">${fmtDate(post.date)}</time><span>${post.readMinutes} хв читання</span></p>
-      </div>
-      <div class="article-cover">${img({ src: `blog/${post.cover}.webp`, alt: post.title, w: 1200, h: 800, lazy: false, priority: true })}</div>
-    </div>
-  </header>
+  ${pageHero({ trail: trail.slice(0, 2).concat([{ name: 'Стаття', path }]), chip: 'Блог', title: esc(post.title), extra: meta })}
+  <div class="container"><div class="article-cover">${img({ src: `blog/${post.cover}.webp`, alt: post.title, w: 1200, h: 800, lazy: false, priority: true })}</div></div>
   <div class="section">
     <div class="container layout-aside">
       <div class="article">${blocks}</div>
       <aside class="layout-aside__side" aria-label="Про автора та консультація">
-        ${author ? `<div class="side-card"><p class="eyebrow eyebrow--plain">Автор</p><a class="author-card" href="${u('team/')}#${author.id}"><span class="author-card__img">${teamImg(author, true)}</span><span><span class="author-card__name" style="display:block">${author.first} ${author.last}</span><span class="author-card__role" style="display:block">${esc(author.role.replace(/\.$/, ''))}</span></span></a></div>` : ''}
-        <div class="side-card">
+        ${author ? `<div class="side-card"><p class="chip chip--plain mb-m">Автор</p><a class="author-card" href="${u('team/')}#${author.id}"><span class="author-card__img">${teamImg(author, true)}</span><span><span class="author-card__name">${author.first} ${author.last}</span><span class="author-card__role">${esc(author.role.replace(/\.$/, ''))}</span></span></a></div>` : ''}
+        <div class="side-card side-card--dark">
           <p class="side-card__title">Маєте схожу ситуацію?</p>
           <p class="muted small">Перевіримо документи та підкажемо, як діяти без зайвих ризиків.</p>
-          <a class="btn btn--block" href="#consultation">Отримати консультацію</a>
+          <a class="btn btn--block" href="#consultation">Отримати консультацію ${btnIco()}</a>
           <div class="side-card__phones">${site.phones.map((ph) => `<a href="${ph.href}">${icon('phone')}${ph.label}</a>`).join('')}</div>
         </div>
       </aside>
     </div>
   </div>
 </article>
-<section class="section section--paper2" aria-labelledby="more-posts">
+<section class="section section--flush-top" aria-labelledby="more-posts">
   <div class="container">
-    <div class="sec-head sec-head--split" data-reveal><div><p class="eyebrow">Блог</p><h2 class="h2" id="more-posts">Інші статті</h2></div><a class="arrow-link" href="${u('blog/')}"><span>Усі статті</span>${icon('arrow')}</a></div>
+    <div class="sec-head sec-head--split" data-reveal><div><p class="chip">Блог</p><h2 class="h2" id="more-posts">Інші <em>статті</em></h2></div><a class="arrow-link" href="${u('blog/')}"><span>Усі статті</span>${icon('arrow')}</a></div>
     <div class="posts">${others.map((p) => postCard(p)).join('')}</div>
   </div>
 </section>
@@ -492,53 +469,44 @@ ${consult()}`;
 export function contactsPage() {
   const trail = [{ name: 'Головна', path: '' }, { name: 'Контакти', path: 'kontakty/' }];
   const body = `
-<section class="page-hero" aria-labelledby="ph-title">
-  <div class="container">
-    ${crumbs(trail)}
-    <div class="page-hero__grid page-hero__grid--even">
-      <div>
-        <p class="eyebrow">Контакти</p>
-        <h1 class="h1" id="ph-title">Зв’яжіться <em>з нами</em></h1>
-        <p class="lead">Офіс компанії розташований у Львові. Працюємо з клієнтами у Львові та по всій Україні.</p>
-        <dl class="facts mt-l">
-          <div class="fact"><dt class="fact__k" style="font-size:1.25rem">Адреса</dt><dd class="fact__v" style="margin:0"><a class="link" href="${site.address.map}" target="_blank" rel="noopener">${site.address.full}</a></dd></div>
-          <div class="fact"><dt class="fact__k" style="font-size:1.25rem">Телефон</dt><dd class="fact__v" style="margin:0">${site.phones.map((p) => `<a class="link" href="${p.href}">${p.label}</a>`).join('<br>')}</dd></div>
-          <div class="fact"><dt class="fact__k" style="font-size:1.25rem">Email</dt><dd class="fact__v" style="margin:0"><a class="link" href="mailto:${site.email}">${site.email}</a></dd></div>
-          <div class="fact"><dt class="fact__k" style="font-size:1.25rem">Соцмережі</dt><dd class="fact__v light-socials" style="margin:0"><div class="socials">${socials()}</div></dd></div>
-        </dl>
-      </div>
-      <div class="map" data-map="${site.address.embed}" data-title="${esc(site.address.full)}" data-reveal>
-        <div class="map__grid" aria-hidden="true"></div>
-        <div class="map__placeholder">
-          ${icon('pin')}
-          <p class="h3">${site.address.street}</p>
-          <p class="muted small">${site.address.zip}, м. ${site.address.city}</p>
-          <button class="btn btn--dark btn--sm" type="button">Показати карту</button>
-          <a class="arrow-link" href="${site.address.map}" target="_blank" rel="noopener"><span>Відкрити в Google Maps</span>${icon('arrow')}</a>
-        </div>
+${pageHero({ trail, chip: 'Контакти', title: 'Зв’яжіться <em>з нами</em>', lead: 'Офіс компанії розташований у Львові. Працюємо з клієнтами у Львові та по всій Україні.', ctas: consultCtas() })}
+<section class="section" style="padding-top:var(--gap)" aria-label="Контактна інформація">
+  <div class="container cgrid">
+    <div class="ctile" data-reveal><span class="ico">${icon('phone')}</span><p class="ctile__label">Телефон</p><p class="ctile__val">${site.phones.map((p) => `<a href="${p.href}">${p.label}</a>`).join('<br>')}</p></div>
+    <div class="ctile" data-reveal style="--d:.06s"><span class="ico">${icon('mail')}</span><p class="ctile__label">Email</p><p class="ctile__val" style="font-size:1.35rem;word-break:break-all"><a href="mailto:${site.email}">${site.email}</a></p></div>
+    <div class="ctile" data-reveal><span class="ico">${icon('pin')}</span><p class="ctile__label">Адреса</p><p class="ctile__val"><a href="${site.address.map}" target="_blank" rel="noopener">${site.address.street}, ${site.address.city}</a></p></div>
+    <div class="ctile" data-reveal style="--d:.06s"><span class="ico">${icon('instagram')}</span><p class="ctile__label">Соцмережі</p><div class="socials socials--light" style="margin-top:auto">${socials()}</div></div>
+    <div class="map" data-map="${site.address.embed}" data-title="${esc(site.address.full)}" data-reveal>
+      <div class="map__grid" aria-hidden="true"></div>
+      <div class="map__placeholder">
+        <span class="map__pin">${icon('pin')}</span>
+        <p class="h3">${site.address.street}</p>
+        <p class="muted small">${site.address.zip}, м. ${site.address.city}</p>
+        <button class="btn btn--dark btn--plain" type="button">Показати карту</button>
+        <a class="arrow-link" href="${site.address.map}" target="_blank" rel="noopener"><span>Відкрити в Google Maps</span>${icon('arrow')}</a>
       </div>
     </div>
   </div>
 </section>
-${consult({ title: 'Залиште заявку', text: 'Опишіть коротко ваше питання — наші спеціалісти зв’яжуться з вами та допоможуть.', contacts: false })}`;
+${consult({ title: 'Залиште <em>заявку</em>', text: 'Опишіть коротко ваше питання — наші спеціалісти зв’яжуться з вами та допоможуть.', contacts: false })}`;
   return layout({ path: 'kontakty/', title: 'Контакти | ІМПЕРІЯ ЗАКОНУ', description: `Контакти юридичної компанії «Імперія Закону»: ${site.address.full}. Телефон ${site.phones[0].label}, ${site.phones[1].label}, email ${site.email}.`, body, schema: [crumbsSchema(trail), orgSchema] });
 }
 
 /* ================= 404 ================= */
 export function notFound() {
   const body = `
-<section class="section notfound">
+<section class="phero" aria-labelledby="nf-title">
   <div class="container">
-    <p class="notfound__code">404</p>
-    <h1 class="h2 mt-s">Сторінку не знайдено</h1>
-    <p class="lead mt-s">Можливо, її було переміщено. Перейдіть на головну або оберіть потрібний розділ.</p>
-    <div class="chips mt-m">
-      <a class="chip" href="${u('')}">Головна</a>
-      <a class="chip" href="${u(legal.path)}">Юридичні послуги</a>
-      <a class="chip" href="${u(accounting.path)}">Бухгалтерські послуги</a>
-      <a class="chip" href="${u('praktyky/')}">Практики</a>
-      <a class="chip" href="${u('team/')}">Команда</a>
-      <a class="chip" href="${u('kontakty/')}">Контакти</a>
+    <div class="phero__card phero__card--single dark">
+      <span class="hcard__glow" aria-hidden="true"></span>
+      <div>
+        <p class="notfound__code gold-text" aria-hidden="true">404</p>
+        <h1 class="h2 mt-s" id="nf-title">Сторінку не знайдено</h1>
+        <p class="lead mt-s">Можливо, її було переміщено. Перейдіть на головну або оберіть потрібний розділ.</p>
+        <div class="links mt-m">
+          ${[['', 'Головна'], [legal.path, 'Юридичні послуги'], [accounting.path, 'Бухгалтерські послуги'], ['praktyky/', 'Практики'], ['team/', 'Команда'], ['kontakty/', 'Контакти']].map(([p, n]) => `<a href="${u(p)}">${n} ${icon('arrow')}</a>`).join('')}
+        </div>
+      </div>
     </div>
   </div>
 </section>

@@ -20,8 +20,8 @@ writeFileSync(join(imgDir, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/s
 const css = `
 @font-face{font-family:C;font-style:italic;font-weight:300 700;src:url(${fonts}/cormorant-garamond-cyrillic-wght-italic.woff2)}
 @font-face{font-family:C;font-style:normal;font-weight:300 700;src:url(${fonts}/cormorant-garamond-cyrillic-wght-normal.woff2)}
-@font-face{font-family:M;font-weight:300 700;src:url(${fonts}/montserrat-cyrillic-wght-normal.woff2)}
-@font-face{font-family:M;font-weight:300 700;src:url(${fonts}/montserrat-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:M;font-weight:300 700;src:url(${fonts}/onest-cyrillic-wght-normal.woff2)}
+@font-face{font-family:M;font-weight:300 700;src:url(${fonts}/onest-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
 *{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:#0F2227;color:#fff;font-family:M;position:relative;overflow:hidden}
 .frame{position:absolute;inset:24px;border:1px solid rgba(212,188,147,.3)}
 .wrap{position:absolute;left:96px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}

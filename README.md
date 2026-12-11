@@ -57,4 +57,4 @@ cd dist && python3 -m http.server 8080
 
 ## Шрифти
 
-Cormorant Garamond та Montserrat (SIL Open Font License, файли ліцензій у `src/static/fonts/`).
+Cormorant Garamond та Onest (SIL Open Font License, файли ліцензій у `src/static/fonts/`).
